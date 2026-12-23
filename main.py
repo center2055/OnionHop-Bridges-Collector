@@ -38,8 +38,7 @@ It covers two kinds of transports:
 
 Sources (unioned for resilience):
   1. The official Tor BridgeDB HTTPS endpoint (bridges.torproject.org) - pooled transports.
-  2. The community Delta-Kronecker/Tor-Bridges-Collector raw lists (seed/enrichment) - pooled.
-  3. Built-in Tor Browser default lines - fronted transports.
+  2. Built-in Tor Browser default lines - fronted transports.
 
 Standard library + ``requests`` + ``beautifulsoup4`` only. Designed to run hourly in CI.
 """
@@ -83,15 +82,13 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36"
 )
 
-# Pooled transports: BridgeDB and the Delta-Kronecker seed distribute large, rotating pools of
+# Pooled transports: BridgeDB distributes large, rotating pools of
 # these, so they are genuinely "collected" (scraped + connectivity-tested) every run.
 POOLED_TRANSPORTS = ["obfs4", "webtunnel", "vanilla"]
 IP_VARIANTS = [("", False), ("_ipv6", True)]  # (filename suffix, ipv6?)
 
-DELTA_RAW_BASE = "https://raw.githubusercontent.com/Delta-Kronecker/Tor-Bridges-Collector/main/bridge"
-
-# Fronted transports have NO rotating pool: BridgeDB does not hand them out and the Delta seed
-# carries none. They reach Tor through a broker and/or domain fronting using a small set of fixed
+# Fronted transports have NO rotating pool: BridgeDB does not hand them out.
+# They reach Tor through a broker and/or domain fronting using a small set of fixed
 # default bridge lines (the ones shipped with Tor Browser); the listed IP (192.0.2.x, RFC 5737) is a
 # placeholder. We publish those defaults and test them by probing the broker/front host on 443.
 # Keys are the OnionHop transport/file names; line tokens may differ (e.g. meek-azure -> "meek_lite").
@@ -490,23 +487,6 @@ def fetch_bridgedb(session: requests.Session, transport: str, ipv6: bool) -> set
     return out
 
 
-def fetch_delta(session: requests.Session, transport: str, ipv6: bool) -> set[str]:
-    suffix = "_ipv6" if ipv6 else ""
-    out: set[str] = set()
-    for variant in (f"{transport}{suffix}.txt", f"{transport}{suffix}_72h.txt"):
-        url = f"{DELTA_RAW_BASE}/{variant}"
-        try:
-            resp = session.get(url, timeout=30)
-            if resp.status_code != 200:
-                continue
-            for line in (l.strip() for l in resp.text.split("\n")):
-                if is_valid_bridge_line(line):
-                    out.add(strip_bridge_prefix(line))
-        except requests.RequestException as exc:
-            log(f"  Delta seed {variant} error: {exc}")
-    return out
-
-
 def strip_bridge_prefix(line: str) -> str:
     return line[7:].strip() if line.startswith("Bridge ") else line.strip()
 
@@ -575,11 +555,10 @@ def main() -> None:
 
             existing = read_existing(base_path)
             fetched = fetch_bridgedb(session, transport, ipv6)
-            seeded = fetch_delta(session, transport, ipv6)
-            archive = existing | fetched | seeded
+            archive = existing | fetched
 
             # Record first-seen timestamps for freshly discovered bridges.
-            for bridge in (fetched | seeded):
+            for bridge in fetched:
                 history.setdefault(bridge, now_iso())
 
             write_lines(base_path, archive)
@@ -736,7 +715,6 @@ actually work in their region.
 ## Sources
 
 - Official Tor BridgeDB: `https://bridges.torproject.org`
-- Community seed: [Delta-Kronecker/Tor-Bridges-Collector](https://github.com/Delta-Kronecker/Tor-Bridges-Collector) — this project is **derived from** it (see License)
 - Fronted defaults: the snowflake/meek/conjure bridge lines shipped with Tor Browser
 
 ## License
@@ -745,7 +723,7 @@ Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see
 [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
 
 This project is a derivative work, adapted from
-[Delta-Kronecker/Tor-Bridges-Collector](https://github.com/Delta-Kronecker/Tor-Bridges-Collector)
+Delta-Kronecker/Tor-Bridges-Collector (no longer on GitHub)
 (also AGPL-3.0); it is released under the same license with the original
 author's copyright preserved.
 
