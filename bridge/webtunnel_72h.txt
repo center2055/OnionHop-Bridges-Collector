@@ -1,4 +1,5 @@
 webtunnel [2001:db8:14c2:fde6:d1a:a0b:1594:b5d4]:443 9B39F8EFD845D1A89E223F08B887F94F63B7C486 url=https://bridge.64-83-2-102.sslip.io:8443/p/2f8c1d ver=0.0.7
+webtunnel [2001:db8:431d:b541:fd22:4c10:613f:e2aa]:443 7301371042C1D22B15F3024CC5D2DA068840EC37 url=https://mab.libertasforge.org/Ry5QuQDo5NYmKBmVVMFgyFTM ver=0.0.7
 webtunnel [2001:db8:4fcd:461f:cbce:edea:fb74:a1e8]:443 F799A0A458365388600F54BD44A99B5887D54911 url=https://wt.aaronstory2026.xyz:2053/vicmackey ver=0.0.4
 webtunnel [2001:db8:63b4:6bd7:a357:7858:898e:718c]:443 059AEB126918A33B8246E8136D565FF57753D5CF url=https://alwaysnewbie.eu.org/homesweethome ver=0.0.7
 webtunnel [2001:db8:820:c572:6713:8182:bd67:50d4]:443 DBAF29870B59CDDF571CC1B8669F56BEFA013CE7 url=https://r56rqf.randomcdn.lol/SncCcpQf6Ro9gvzeYh6YVHyX ver=0.0.7
